@@ -1,0 +1,44 @@
+services:
+  mcp:
+    build: .
+    command: python -m app.mcp_server
+    environment:
+      DATABASE_URL: sqlite:///./data/domain.db
+      MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:-local-demo-secret}
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - mcp_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8001),2); s.close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    command: python run.py
+    environment:
+      DATABASE_URL: sqlite:///./data/harness.db
+      DOMAIN_BACKEND: mcp
+      MCP_SERVER_URL: http://mcp:8001/mcp
+      MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:-local-demo-secret}
+      AGENT_MODE: ${AGENT_MODE:-deterministic}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-nano}
+      ENABLE_TRACING: ${ENABLE_TRACING:-false}
+    ports:
+      - "8000:8000"
+    volumes:
+      - app_data:/app/data
+    depends_on:
+      mcp:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  app_data:
+  mcp_data:

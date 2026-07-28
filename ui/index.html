@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Airline Multi-Agent Harness</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">OPENAI AGENTS SDK · HARNESS DEMO</p>
+      <h1>航空客服多 Agent 协作平台</h1>
+    </div>
+    <div class="health" id="healthBadge">正在检查服务…</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel chat-panel">
+      <div class="panel-header">
+        <div>
+          <h2>用户对话</h2>
+          <p>简单问题直接 Handoff，复杂任务进入 Supervisor 与 Task Graph。</p>
+        </div>
+        <button class="ghost" id="newConversation">新会话</button>
+      </div>
+
+      <div class="examples" id="examples"></div>
+      <div class="messages" id="messages">
+        <div class="message assistant">
+          <div class="avatar">AI</div>
+          <div class="bubble">你好。你可以查询航班，也可以提交改签、取消、座位和延误赔偿组合请求。</div>
+        </div>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <div class="input-row">
+          <input id="confirmationNumber" placeholder="确认号（可选，如 IRROPS1）" maxlength="20" />
+          <span id="conversationLabel">新会话</span>
+        </div>
+        <textarea id="messageInput" rows="4" placeholder="请输入航空客服问题…" required></textarea>
+        <button class="primary" type="submit" id="sendButton">发送并运行 Harness</button>
+      </form>
+    </section>
+
+    <section class="panel harness-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Harness 运行面板</h2>
+          <p>任务、Agent、审批、工具调用和幂等记录。</p>
+        </div>
+        <button class="ghost" id="refreshRun" disabled>刷新</button>
+      </div>
+
+      <div id="emptyRun" class="empty-state">
+        <div class="empty-icon">⌘</div>
+        <h3>尚未创建 Run</h3>
+        <p>发送一条消息后，这里会显示完整执行链。</p>
+      </div>
+
+      <div id="runView" class="run-view hidden">
+        <div class="run-summary" id="runSummary"></div>
+
+        <section class="run-section">
+          <div class="section-title"><h3>任务流程</h3><span id="taskCount"></span></div>
+          <div class="task-list" id="taskList"></div>
+        </section>
+
+        <section class="run-section" id="approvalSection">
+          <div class="section-title"><h3>人工审批</h3><span id="approvalCount"></span></div>
+          <div class="approval-list" id="approvalList"></div>
+        </section>
+
+        <section class="run-section">
+          <div class="section-title"><h3>工具调用</h3><span id="toolCount"></span></div>
+          <div class="tool-list" id="toolList"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    默认确定性模式无需 API Key；设置 AGENT_MODE=openai 后启用 Supervisor + Agents-as-Tools。
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
